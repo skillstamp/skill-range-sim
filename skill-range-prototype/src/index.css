@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-production: #4A90D9;
+  --color-marketing: #D94A8A;
+  --color-rd: #4AD9A5;
+  --color-finance: #D9B44A;
+  --color-sales: #E67E22;
+  --color-happiness: #9B59B6;
+  --color-sb: #00E5FF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #111827;
+  color: #f3f4f6;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
