@@ -228,7 +228,7 @@ export function createInitialState(tierId: number = 0): GameState {
       tier: 1,
       totalCapacity: WAREHOUSE_CAPACITY_PER_TIER[1],
       rawMaterials: 0,
-      finishedGoods: 0,
+      finishedGoods: Math.floor(WAREHOUSE_CAPACITY_PER_TIER[1] * 0.8), // PACING: Start stocked. Player's first experience is watching sales + cash climb.
     },
     logistics: {
       loaderTier: 1,
@@ -247,7 +247,7 @@ export function createInitialState(tierId: number = 0): GameState {
       autoPosting: false,
     },
     brandEquity: 0,
-    awareness: 5, // PACING: Start with a sliver of awareness so early auto-sales trickle in
+    awareness: 10, // PACING: Higher starting awareness = more demand from tick 1
 
     // R&D
     rdProjects,

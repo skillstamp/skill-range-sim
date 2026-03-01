@@ -70,7 +70,15 @@ const SHEET_TITLES: Record<string, { title: string; color: string }> = {
 function loadSave(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) return JSON.parse(raw) as GameState;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // Migration guard: reject saves from before the worker/manager refactor
+    if (!Array.isArray(parsed.workers) || !Array.isArray(parsed.managers)) {
+      console.warn('Stale save detected (missing workers/managers). Starting fresh.');
+      localStorage.removeItem(SAVE_KEY);
+      return null;
+    }
+    return parsed as GameState;
   } catch { /* ignore corrupt saves */ }
   return null;
 }

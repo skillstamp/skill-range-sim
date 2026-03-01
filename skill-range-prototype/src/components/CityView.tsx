@@ -126,10 +126,12 @@ export default function CityView({ state, onZoneClick, onTileClick, onBuildingCl
   const dragStart = useRef({ x: 0, y: 0 });
   const panStart = useRef({ x: 0, y: 0 });
   const didDrag = useRef(false);
+  const lastPinchDist = useRef<number | null>(null);
+  const zoomStart = useRef(1.0);
 
   // --- Pan via mouse drag ---
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) return; // left click only
+    if (e.button !== 0) return;
     isDragging.current = true;
     didDrag.current = false;
     dragStart.current = { x: e.clientX, y: e.clientY };
@@ -153,7 +155,6 @@ export default function CityView({ state, onZoneClick, onTileClick, onBuildingCl
     isDragging.current = false;
   }, []);
 
-  // Stop drag if mouse leaves container
   const handleMouseLeave = useCallback(() => {
     isDragging.current = false;
   }, []);
@@ -167,18 +168,65 @@ export default function CityView({ state, onZoneClick, onTileClick, onBuildingCl
     });
   }, []);
 
+  // --- Touch: single-finger pan + two-finger pinch-to-zoom ---
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      isDragging.current = true;
+      didDrag.current = false;
+      dragStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      panStart.current = { ...pan };
+      lastPinchDist.current = null;
+    } else if (e.touches.length === 2) {
+      isDragging.current = false;
+      const dx = e.touches[1].clientX - e.touches[0].clientX;
+      const dy = e.touches[1].clientY - e.touches[0].clientY;
+      lastPinchDist.current = Math.hypot(dx, dy);
+      zoomStart.current = zoom;
+    }
+  }, [pan, zoom]);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    e.preventDefault(); // prevent page scroll
+    if (e.touches.length === 1 && isDragging.current) {
+      const dx = e.touches[0].clientX - dragStart.current.x;
+      const dy = e.touches[0].clientY - dragStart.current.y;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        didDrag.current = true;
+      }
+      setPan({
+        x: panStart.current.x + dx,
+        y: panStart.current.y + dy,
+      });
+    } else if (e.touches.length === 2 && lastPinchDist.current !== null) {
+      const dx = e.touches[1].clientX - e.touches[0].clientX;
+      const dy = e.touches[1].clientY - e.touches[0].clientY;
+      const dist = Math.hypot(dx, dy);
+      const scale = dist / lastPinchDist.current;
+      setZoom(Math.max(0.5, Math.min(2.0, zoomStart.current * scale)));
+      didDrag.current = true;
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    isDragging.current = false;
+    lastPinchDist.current = null;
+  }, []);
+
   // Build a lookup for zone states
   const zoneStateMap = new Map(state.gridZones.map(z => [z.zoneId, z]));
 
   return (
     <div
       ref={containerRef}
-      className="w-full h-full overflow-hidden cursor-grab active:cursor-grabbing select-none bg-gray-950 relative"
+      className="w-full h-full overflow-hidden cursor-grab active:cursor-grabbing select-none bg-gray-950 relative touch-none"
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeave}
       onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Transformed grid surface */}
       <div

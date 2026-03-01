@@ -43,7 +43,7 @@ export function tick(state: GameState): GameState {
   // --- 0. Apply workforce effects (workers + managers modifiers for this tick) ---
   s = applyWorkforceEffects(s);
 
-  // --- 1. Auto-production (workers in production dept enable auto-production) ---
+  // --- 1. Production (workers in production dept enable auto-production) ---
   // Foreman manager auto-buys inputs when raw materials are low.
   const hasProductionWorkers = s.workers.some(w => w.assignedDept === 'production');
   const hasForeman = s.managers.some(m => m.role === 'foreman');

@@ -103,10 +103,9 @@ export const TIER_CONFIGS: TierConfig[] = [
 
 // === Marketing Channels ===
 export const MARKETING_CHANNELS: MarketingChannelConfig[] = [
-  // PACING: WoM at 0.5 exactly offsets the 0.5 decay, so awareness stays flat at
-  // whatever it starts at (~5). Player needs Social Media or paid channels to GROW
-  // awareness. This creates a natural "aha" when they activate Social Media.
-  { id: 'wordOfMouth',      name: 'Word of Mouth',     costPerTick: 0,   baseEfficiency: 0.5, unlockLevel: 0 },
+  // PACING: WoM at 0.8 with 0.5 decay = +0.3 net awareness/tick. Awareness slowly
+  // grows on its own so auto-sales ramp up. Social Media and paid channels add on top.
+  { id: 'wordOfMouth',      name: 'Word of Mouth',     costPerTick: 0,   baseEfficiency: 0.8, unlockLevel: 0 },
   { id: 'socialMedia',      name: 'Social Media',      costPerTick: 0,   baseEfficiency: 0.5, unlockLevel: 2 },
   { id: 'flyers',           name: 'Local Flyers',      costPerTick: 5,   baseEfficiency: 0.5, unlockLevel: 5 },
   { id: 'onlineAds',        name: 'Online Ads (PPC)',  costPerTick: 20,  baseEfficiency: 1.0, unlockLevel: 7 },
@@ -174,8 +173,8 @@ export function affordabilityUpgradeCost(currentValue: number, tierMultiplier: n
 export const FACTORY_COSTS = [0, 500, 2000, 10000, 100000, 1000000, 10000000];
 export const WAREHOUSE_COSTS = [0, 300, 1500, 8000, 50000, 500000, 5000000];
 
-export const FACTORY_CAPACITY_PER_TIER = [0, 2, 5, 10, 20, 50, 100];
-export const WAREHOUSE_CAPACITY_PER_TIER = [0, 50, 150, 400, 1000, 3000, 10000];
+export const FACTORY_CAPACITY_PER_TIER = [0, 5, 10, 20, 40, 80, 150]; // PACING: Higher base capacity, steeper scaling
+export const WAREHOUSE_CAPACITY_PER_TIER = [0, 500, 1500, 4000, 10000, 30000, 100000]; // PACING: Tier 1 holds enough for a 2-min sell phase
 
 // === Worker Config ===
 // Workers are fungible generic employees assigned to departments.
